@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLAYLAND — Your Personal Arcade!</title>
+  <meta name="description" content="Play authentic classic open-source arcade games like Pac-Man, Space Invaders, Tetris, 2048, Asteroids, and Snake instantly in your browser on PLAYLAND!">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Outfit:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="logo">
+        <span class="logo-text">PLAYLAND</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#about" class="nav-link" id="nav-about">ABOUT</a>
+        <a href="#games" class="nav-link active" id="nav-games">GAMES</a>
+        <a href="#leaderboard" class="nav-link" id="nav-leaderboard">LEADERBOARD</a>
+        <a href="#contact" class="nav-link" id="nav-contact">CONTACT</a>
+      </nav>
+      <div class="nav-auth" id="auth-buttons">
+        <button class="btn btn-login" id="btn-login">Login</button>
+        <button class="btn btn-signup" id="btn-signup">Sign Up</button>
+      </div>
+      <div class="nav-user hidden" id="user-profile-bar">
+        <div class="user-badge" id="user-badge">
+          <span class="user-avatar" id="nav-avatar">👾</span>
+          <span class="user-name" id="nav-username">Player1</span>
+          <span class="user-zaps" id="nav-zaps">⚡ 150</span>
+        </div>
+        <button class="btn btn-logout" id="btn-logout">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="starburst-bg">
+      <div class="star-shape star-1"></div>
+      <div class="star-shape star-2"></div>
+      <div class="dot-pattern"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-subtext">YOUR PERSONAL</div>
+      <h1 class="hero-title">ARCADE!</h1>
+      <p class="hero-description">Play authentic open-source arcade classics directly in your browser with persistent scores and global leaderboards!</p>
+      <div class="hero-actions">
+        <a href="#games-grid" class="btn btn-hero-play">PLAY NOW 🎮</a>
+        <button class="btn btn-hero-random" id="btn-random-game">⚡ QUICK RANDOM GAME</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="main-container" id="games">
+    <!-- Category & Search Bar -->
+    <div class="controls-bar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="game-search" placeholder="Search arcade games..." autocomplete="off">
+      </div>
+      <div class="category-pills">
+        <button class="pill active" data-category="all">All Games</button>
+        <button class="pill" data-category="retro">🕹️ Retro Classics</button>
+        <button class="pill" data-category="action">🚀 Action / Space</button>
+        <button class="pill" data-category="puzzle">🧩 Puzzle</button>
+      </div>
+    </div>
+
+    <!-- Games Grid -->
+    <section class="games-grid" id="games-grid">
+      <!-- Game Card 1: Pac-Man -->
+      <div class="game-card" data-game-id="pacman" data-category="retro">
+        <div class="card-image-wrap">
+          <div class="game-thumb thumb-pacman">
+            <div class="thumb-badge">CLASSIC 🟡</div>
+            <div class="thumb-title-banner">
+              <span class="thumb-title-text">PAC-MAN</span>
+            </div>
+            <div class="thumb-characters">
+              <span class="char char-1">🟡</span>
+              <span class="char char-2">👻</span>
+              <span class="char char-3">🔴</span>
+              <span class="char char-4">🍒</span>
+            </div>
+          </div>
+          <button class="fav-btn" title="Favorite Game">❤️</button>
+          <div class="card-overlay">
+            <button class="play-btn">PLAY NOW</button>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="joystick-icon">
+            <span class="stick"></span>
+            <span class="stick-knob"></span>
+          </div>
+          <span class="game-title">Pac-Man</span>
+          <div class="arcade-buttons">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-blue"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Card 2: Space Invaders -->
+      <div class="game-card" data-game-id="space-invaders" data-category="action">
+        <div class="card-image-wrap">
+          <div class="game-thumb thumb-invaders">
+            <div class="thumb-badge">RETRO 👾</div>
+            <div class="thumb-title-banner">
+              <span class="thumb-title-text">SPACE INVADERS</span>
+            </div>
+            <div class="thumb-characters">
+              <span class="char char-1">👾</span>
+              <span class="char char-2">🚀</span>
+              <span class="char char-3">💥</span>
+            </div>
+          </div>
+          <button class="fav-btn" title="Favorite Game">❤️</button>
+          <div class="card-overlay">
+            <button class="play-btn">PLAY NOW</button>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="joystick-icon">
+            <span class="stick"></span>
+            <span class="stick-knob"></span>
+          </div>
+          <span class="game-title">Space Invaders</span>
+          <div class="arcade-buttons">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-blue"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Card 3: Tetris -->
+      <div class="game-card" data-game-id="tetris" data-category="puzzle">
+        <div class="card-image-wrap">
+          <div class="game-thumb thumb-tetris">
+            <div class="thumb-badge">POPULAR 🟦</div>
+            <div class="thumb-title-banner">
+              <span class="thumb-title-text">TETRIS</span>
+            </div>
+            <div class="thumb-characters">
+              <span class="char char-1">🟩</span>
+              <span class="char char-2">🟦</span>
+              <span class="char char-3">🟨</span>
+              <span class="char char-4">🟪</span>
+            </div>
+          </div>
+          <button class="fav-btn" title="Favorite Game">❤️</button>
+          <div class="card-overlay">
+            <button class="play-btn">PLAY NOW</button>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="joystick-icon">
+            <span class="stick"></span>
+            <span class="stick-knob"></span>
+          </div>
+          <span class="game-title">Tetris</span>
+          <div class="arcade-buttons">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-blue"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Card 4: 2048 -->
+      <div class="game-card" data-game-id="2048" data-category="puzzle">
+        <div class="card-image-wrap">
+          <div class="game-thumb thumb-2048">
+            <div class="thumb-badge">OPEN SOURCE 🔢</div>
+            <div class="thumb-title-banner">
+              <span class="thumb-title-text">2048</span>
+            </div>
+            <div class="thumb-characters">
+              <span class="char char-1">2️⃣</span>
+              <span class="char char-2">0️⃣</span>
+              <span class="char char-3">4️⃣</span>
+              <span class="char char-4">8️⃣</span>
+            </div>
+          </div>
+          <button class="fav-btn" title="Favorite Game">❤️</button>
+          <div class="card-overlay">
+            <button class="play-btn">PLAY NOW</button>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="joystick-icon">
+            <span class="stick"></span>
+            <span class="stick-knob"></span>
+          </div>
+          <span class="game-title">2048</span>
+          <div class="arcade-buttons">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-blue"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Card 5: Asteroids -->
+      <div class="game-card" data-game-id="asteroids" data-category="action">
+        <div class="card-image-wrap">
+          <div class="game-thumb thumb-asteroids">
+            <div class="thumb-badge">ATARI ☄️</div>
+            <div class="thumb-title-banner">
+              <span class="thumb-title-text">ASTEROIDS</span>
+            </div>
+            <div class="thumb-characters">
+              <span class="char char-1">☄️</span>
+              <span class="char char-2">🚀</span>
+              <span class="char char-3">✨</span>
+            </div>
+          </div>
+          <button class="fav-btn" title="Favorite Game">❤️</button>
+          <div class="card-overlay">
+            <button class="play-btn">PLAY NOW</button>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="joystick-icon">
+            <span class="stick"></span>
+            <span class="stick-knob"></span>
+          </div>
+          <span class="game-title">Asteroids</span>
+          <div class="arcade-buttons">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-blue"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Card 6: Snake Retro -->
+      <div class="game-card" data-game-id="snake" data-category="retro">
+        <div class="card-image-wrap">
+          <div class="game-thumb thumb-snake">
+            <div class="thumb-badge">ARCADE 🐍</div>
+            <div class="thumb-title-banner">
+              <span class="thumb-title-text">SNAKE RETRO</span>
+            </div>
+            <div class="thumb-characters">
+              <span class="char char-1">🐍</span>
+              <span class="char char-2">🍎</span>
+              <span class="char char-3">⭐</span>
+            </div>
+          </div>
+          <button class="fav-btn" title="Favorite Game">❤️</button>
+          <div class="card-overlay">
+            <button class="play-btn">PLAY NOW</button>
+          </div>
+        </div>
+        <div class="card-bottom">
+          <div class="joystick-icon">
+            <span class="stick"></span>
+            <span class="stick-knob"></span>
+          </div>
+          <span class="game-title">Snake Retro</span>
+          <div class="arcade-buttons">
+            <span class="dot dot-red"></span>
+            <span class="dot dot-blue"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Global Leaderboard Section -->
+    <section class="section-container" id="leaderboard">
+      <div class="section-header">
+        <h2 class="section-title">🏆 HALL OF FAME — LEADERBOARDS</h2>
+        <div class="leaderboard-tabs" id="lb-tabs">
+          <button class="lb-tab active" data-game="pacman">Pac-Man</button>
+          <button class="lb-tab" data-game="space-invaders">Space Invaders</button>
+          <button class="lb-tab" data-game="tetris">Tetris</button>
+          <button class="lb-tab" data-game="2048">2048</button>
+          <button class="lb-tab" data-game="asteroids">Asteroids</button>
+          <button class="lb-tab" data-game="snake">Snake Retro</button>
+        </div>
+      </div>
+      <div class="leaderboard-card">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player</th>
+              <th>High Score</th>
+              <th>Badge</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="section-container" id="about">
+      <div class="about-box">
+        <h2>🕹️ ABOUT PLAYLAND</h2>
+        <p>PLAYLAND is your ultimate personal arcade! Bringing classic open-source arcade legends—Pac-Man, Space Invaders, Tetris, 2048, Asteroids, and Snake—to your browser with modern HTML5 performance, cloud high scores, and global rankings.</p>
+        <div class="features-list">
+          <div class="feature-item">
+            <span class="feat-icon">⚡</span>
+            <h4>Zero Downloads</h4>
+            <p>Play open-source arcade classics instantly on PC, Tablet, or Mobile.</p>
+          </div>
+          <div class="feature-item">
+            <span class="feat-icon">🏆</span>
+            <h4>Global Rankings</h4>
+            <p>Compete against arcade lovers worldwide for top leaderboard spots.</p>
+          </div>
+          <div class="feature-item">
+            <span class="feat-icon">🎯</span>
+            <h4>Open Source Games</h4>
+            <p>Authentic classic arcade mechanics built on open-source web tech.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer" id="contact">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <span class="logo-text">PLAYLAND</span>
+        <p>Your Personal Open Source Arcade Platform © 2026. All rights reserved.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#about">About</a>
+        <a href="#games">Games</a>
+        <a href="#leaderboard">Leaderboards</a>
+        <a href="#" id="link-contact-modal">Contact Us</a>
+        <a href="#" id="link-terms">Terms & Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Game Player Modal -->
+  <div class="modal-overlay hidden" id="game-modal">
+    <div class="game-modal-container">
+      <div class="game-modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-icon">🎮</span>
+          <h3 class="modal-game-title" id="active-game-title">Pac-Man</h3>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-icon" id="btn-fullscreen" title="Full Screen">⛶</button>
+          <button class="btn-icon btn-close" id="btn-close-game" title="Close Game">✕</button>
+        </div>
+      </div>
+      <div class="game-canvas-wrapper" id="canvas-wrapper">
+        <canvas id="game-canvas" width="800" height="480"></canvas>
+        <iframe id="game-iframe" class="hidden" src="" width="100%" height="100%" frameborder="0" allowfullscreen></iframe>
+        <div class="game-hud" id="game-hud">
+          <div class="hud-stat">SCORE: <span id="hud-score">0</span></div>
+          <div class="hud-stat">HIGH: <span id="hud-highscore">0</span></div>
+          <div class="hud-stat">LIVES: <span id="hud-lives">❤️❤️❤️</span></div>
+        </div>
+        <div class="game-start-screen" id="start-screen">
+          <h2 id="start-title">PAC-MAN</h2>
+          <p id="start-instr">Use Arrow Keys / WASD to navigate Pac-Man through the maze!</p>
+          <button class="btn btn-start-play" id="btn-start-game">START GAME 🚀</button>
+        </div>
+        <div class="game-over-screen hidden" id="game-over-screen">
+          <h2>GAME OVER</h2>
+          <p>FINAL SCORE: <span id="final-score">0</span></p>
+          <p id="high-score-notice" class="hidden">🎉 NEW PERSONAL HIGH SCORE!</p>
+          <button class="btn btn-start-play" id="btn-restart-game">PLAY AGAIN 🔄</button>
+        </div>
+      </div>
+      <div class="game-modal-footer">
+        <div class="controls-guide" id="game-controls-hint">
+          <strong>Controls:</strong> Arrow Keys / WASD to move.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login / Sign Up) -->
+  <div class="modal-overlay hidden" id="auth-modal">
+    <div class="auth-card">
+      <button class="btn-close modal-close-btn" id="btn-close-auth">✕</button>
+      <h2 id="auth-modal-title">LOGIN TO PLAYLAND</h2>
+      <p class="auth-subtitle">Save your high scores and rank on global leaderboards!</p>
+
+      <form id="auth-form">
+        <div class="form-group">
+          <label for="auth-email">Email or Username</label>
+          <input type="text" id="auth-email" placeholder="arcade_master@playland.com" required>
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-auth-submit" id="auth-submit-btn">Login Now</button>
+      </form>
+      <div class="auth-switch">
+        <span id="auth-switch-text">Don't have an account?</span>
+        <a href="#" id="auth-switch-link">Sign Up</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
