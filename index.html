@@ -354,8 +354,10 @@
           <h3 class="modal-game-title" id="active-game-title">Pac-Man</h3>
         </div>
         <div class="modal-actions">
-          <button class="btn-icon" id="btn-fullscreen" title="Full Screen">⛶</button>
-          <button class="btn-icon btn-close" id="btn-close-game" title="Close Game">✕</button>
+          <button class="btn-icon" id="btn-pause-game" title="Pause Game (P)" aria-label="Pause Game" disabled>⏸</button>
+          <button class="btn-icon" id="btn-header-restart" title="Restart Game" aria-label="Restart Game">↻</button>
+          <button class="btn-icon" id="btn-fullscreen" title="Full Screen" aria-label="Full Screen">⛶</button>
+          <button class="btn-icon btn-close" id="btn-close-game" title="Close Game" aria-label="Close Game">✕</button>
         </div>
       </div>
       <div class="game-canvas-wrapper" id="canvas-wrapper">
@@ -370,6 +372,11 @@
           <h2 id="start-title">PAC-MAN</h2>
           <p id="start-instr">Use Arrow Keys / WASD to navigate Pac-Man through the maze!</p>
           <button class="btn btn-start-play" id="btn-start-game">START GAME 🚀</button>
+        </div>
+        <div class="game-pause-screen hidden" id="pause-screen">
+          <h2>PAUSED</h2>
+          <p>Press P or click Resume to continue playing.</p>
+          <button class="btn btn-start-play" id="btn-resume-game">RESUME ▶</button>
         </div>
         <div class="game-over-screen hidden" id="game-over-screen">
           <h2>GAME OVER</h2>

@@ -196,10 +196,14 @@
     gameCanvas: document.getElementById('game-canvas'),
     gameIframe: document.getElementById('game-iframe'),
     startScreen: document.getElementById('start-screen'),
+    pauseScreen: document.getElementById('pause-screen'),
     gameOverScreen: document.getElementById('game-over-screen'),
     startTitle: document.getElementById('start-title'),
     startInstr: document.getElementById('start-instr'),
     btnStartGame: document.getElementById('btn-start-game'),
+    btnResumeGame: document.getElementById('btn-resume-game'),
+    btnPauseGame: document.getElementById('btn-pause-game'),
+    btnHeaderRestart: document.getElementById('btn-header-restart'),
     btnRestartGame: document.getElementById('btn-restart-game'),
     btnCloseGame: document.getElementById('btn-close-game'),
     btnFullscreen: document.getElementById('btn-fullscreen'),
@@ -235,6 +239,7 @@
   // --- Game Engine Base ---
   let canvasCtx = UI.gameCanvas.getContext('2d');
   let animationFrameId = null;
+  let gameLoopToken = 0;
   let currentGameInstance = null;
 
   class ArcadeGame {
@@ -246,21 +251,39 @@
       this.score = 0;
       this.lives = 3;
       this.isRunning = false;
+      this.isPaused = false;
       this.isGameOver = false;
       this.keys = {};
+      this.keyDownHandler = null;
+      this.keyUpHandler = null;
     }
 
     start() {
       this.score = 0;
       this.lives = 3;
       this.isRunning = true;
+      this.isPaused = false;
       this.isGameOver = false;
+      this.keys = {};
       this.setupInput();
       this.onStart();
     }
 
+    pause() {
+      if (!this.isRunning || this.isGameOver) return;
+      this.isPaused = true;
+      this.keys = {};
+    }
+
+    resume() {
+      if (!this.isRunning || this.isGameOver) return;
+      this.isPaused = false;
+    }
+
     setupInput() {
+      this.cleanupInput();
       this.keyDownHandler = (e) => {
+        if (!this.isRunning || this.isPaused || this.isGameOver) return;
         if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
           e.preventDefault();
         }
@@ -274,12 +297,24 @@
       window.addEventListener('keyup', this.keyUpHandler);
     }
 
+    cleanupInput() {
+      if (this.keyDownHandler) {
+        window.removeEventListener('keydown', this.keyDownHandler);
+        this.keyDownHandler = null;
+      }
+      if (this.keyUpHandler) {
+        window.removeEventListener('keyup', this.keyUpHandler);
+        this.keyUpHandler = null;
+      }
+    }
+
     onKeyDown(code) {}
 
     destroy() {
       this.isRunning = false;
-      window.removeEventListener('keydown', this.keyDownHandler);
-      window.removeEventListener('keyup', this.keyUpHandler);
+      this.isPaused = false;
+      this.keys = {};
+      this.cleanupInput();
     }
 
     onStart() {}
@@ -966,23 +1001,106 @@
   }
 
   // --- Game Loop Controller ---
-  function gameLoop() {
-    if (currentGameInstance && currentGameInstance.isRunning) {
-      if (!currentGameInstance.isGameOver) {
-        currentGameInstance.update();
-        currentGameInstance.render();
+  function stopActiveLoop() {
+    gameLoopToken++;
+    if (animationFrameId !== null) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
+  }
 
-        UI.hudScore.textContent = currentGameInstance.score;
-        UI.hudLives.textContent = '❤️'.repeat(Math.max(0, currentGameInstance.lives));
+  function updatePauseButtonState() {
+    if (!currentGameInstance || !currentGameInstance.isRunning || currentGameInstance.isGameOver) {
+      UI.btnPauseGame.disabled = true;
+      UI.btnPauseGame.textContent = '⏸';
+      UI.btnPauseGame.title = 'Pause Game (P)';
+      UI.btnPauseGame.setAttribute('aria-label', 'Pause Game');
+      return;
+    }
+    UI.btnPauseGame.disabled = false;
+    if (currentGameInstance.isPaused) {
+      UI.btnPauseGame.textContent = '▶';
+      UI.btnPauseGame.title = 'Resume Game (P)';
+      UI.btnPauseGame.setAttribute('aria-label', 'Resume Game');
+    } else {
+      UI.btnPauseGame.textContent = '⏸';
+      UI.btnPauseGame.title = 'Pause Game (P)';
+      UI.btnPauseGame.setAttribute('aria-label', 'Pause Game');
+    }
+  }
 
-        animationFrameId = requestAnimationFrame(gameLoop);
-      } else {
-        endActiveGame();
+  function updateFullscreenButtonState() {
+    const isFullscreen = Boolean(document.fullscreenElement);
+    UI.btnFullscreen.textContent = isFullscreen ? '❐' : '⛶';
+    UI.btnFullscreen.title = isFullscreen ? 'Exit Full Screen' : 'Full Screen';
+    UI.btnFullscreen.setAttribute('aria-label', isFullscreen ? 'Exit Full Screen' : 'Full Screen');
+  }
+
+  function gameLoop(token) {
+    if (token !== gameLoopToken || !currentGameInstance || !currentGameInstance.isRunning) {
+      return;
+    }
+
+    if (currentGameInstance.isPaused) {
+      animationFrameId = null;
+      return;
+    }
+
+    if (!currentGameInstance.isGameOver) {
+      currentGameInstance.update();
+      currentGameInstance.render();
+
+      UI.hudScore.textContent = currentGameInstance.score;
+      UI.hudLives.textContent = '❤️'.repeat(Math.max(0, currentGameInstance.lives));
+
+      if (token === gameLoopToken && currentGameInstance.isRunning && !currentGameInstance.isPaused) {
+        animationFrameId = requestAnimationFrame(() => gameLoop(token));
       }
+    } else {
+      endActiveGame();
+    }
+  }
+
+  function pauseActiveGame() {
+    if (!currentGameInstance || !currentGameInstance.isRunning || currentGameInstance.isGameOver || currentGameInstance.isPaused) {
+      return;
+    }
+    currentGameInstance.pause();
+    stopActiveLoop();
+    UI.pauseScreen.classList.remove('hidden');
+    updatePauseButtonState();
+  }
+
+  function resumeActiveGame() {
+    if (!currentGameInstance || !currentGameInstance.isRunning || currentGameInstance.isGameOver || !currentGameInstance.isPaused) {
+      return;
+    }
+    currentGameInstance.resume();
+    UI.pauseScreen.classList.add('hidden');
+    updatePauseButtonState();
+    stopActiveLoop();
+    const token = gameLoopToken;
+    animationFrameId = requestAnimationFrame(() => gameLoop(token));
+  }
+
+  function togglePause() {
+    if (!currentGameInstance || !currentGameInstance.isRunning || currentGameInstance.isGameOver) {
+      return;
+    }
+    if (currentGameInstance.isPaused) {
+      resumeActiveGame();
+    } else {
+      pauseActiveGame();
     }
   }
 
   function launchGame(gameId) {
+    stopActiveLoop();
+    if (currentGameInstance) {
+      currentGameInstance.destroy();
+      currentGameInstance = null;
+    }
+
     AudioEngine.init();
     PlatformState.activeGameId = gameId;
 
@@ -996,12 +1114,12 @@
     };
 
     const gameControls = {
-      'pacman': 'Arrow Keys / WASD to navigate Pac-Man through the maze!',
-      'space-invaders': 'Arrow Keys to Move, SPACEBAR to Fire Laser Cannon.',
-      'tetris': 'Left/Right to Move, Down to Soft Drop, UP / SPACE to Rotate!',
-      '2048': 'Arrow Keys / WASD to Slide and Merge Tiles!',
-      'asteroids': 'Left/Right to Steer, UP to Thrust, SPACEBAR to Shoot Rocks.',
-      'snake': 'Arrow Keys / WASD to Steer Snake and eat red apples!'
+      'pacman': 'Arrow Keys / WASD to navigate Pac-Man through the maze! (P to Pause)',
+      'space-invaders': 'Arrow Keys to Move, SPACEBAR to Fire Laser Cannon. (P to Pause)',
+      'tetris': 'Left/Right to Move, Down to Soft Drop, UP / SPACE to Rotate! (P to Pause)',
+      '2048': 'Arrow Keys / WASD to Slide and Merge Tiles! (P to Pause)',
+      'asteroids': 'Left/Right to Steer, UP to Thrust, SPACEBAR to Shoot Rocks. (P to Pause)',
+      'snake': 'Arrow Keys / WASD to Steer Snake and eat red apples! (P to Pause)'
     };
 
     UI.activeGameTitle.textContent = gameNames[gameId];
@@ -1012,18 +1130,28 @@
     const scores = Array.isArray(PlatformState.scores[gameId]) ? PlatformState.scores[gameId] : [];
     const personalHigh = scores.length ? Math.max(...scores.map(s => Number(s.score) || 0)) : 0;
     UI.hudHighscore.textContent = personalHigh;
+    UI.hudScore.textContent = '0';
+    UI.hudLives.textContent = '❤️❤️❤️';
 
     UI.gameModal.classList.remove('hidden');
     UI.startScreen.classList.remove('hidden');
+    UI.pauseScreen.classList.add('hidden');
     UI.gameOverScreen.classList.add('hidden');
+    updatePauseButtonState();
   }
 
   function startActiveGame() {
-    UI.startScreen.classList.add('hidden');
-    UI.gameOverScreen.classList.add('hidden');
+    if (!PlatformState.activeGameId) return;
 
-    if (currentGameInstance) currentGameInstance.destroy();
-    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    stopActiveLoop();
+    if (currentGameInstance) {
+      currentGameInstance.destroy();
+      currentGameInstance = null;
+    }
+
+    UI.startScreen.classList.add('hidden');
+    UI.pauseScreen.classList.add('hidden');
+    UI.gameOverScreen.classList.add('hidden');
 
     switch (PlatformState.activeGameId) {
       case 'pacman':
@@ -1050,20 +1178,27 @@
       AudioEngine.init();
       AudioEngine.playStart();
       currentGameInstance.start();
-      gameLoop();
+      updatePauseButtonState();
+      const token = gameLoopToken;
+      gameLoop(token);
     }
   }
 
   function endActiveGame() {
-    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    stopActiveLoop();
+    if (currentGameInstance) {
+      currentGameInstance.isRunning = false;
+      currentGameInstance.isPaused = false;
+      currentGameInstance.cleanupInput();
+    }
     AudioEngine.playGameOver();
-    
+
     const finalScore = currentGameInstance ? currentGameInstance.score : 0;
     UI.finalScore.textContent = finalScore;
 
     const gameId = PlatformState.activeGameId;
     const playerUsername = PlatformState.user ? PlatformState.user.username : 'GuestPlayer';
-    
+
     let gameScores = Array.isArray(PlatformState.scores[gameId]) ? PlatformState.scores[gameId] : [];
     const isNewHigh = gameScores.every(s => finalScore > (Number(s.score) || 0));
 
@@ -1091,16 +1226,28 @@
       renderLeaderboard(gameId);
     }
 
+    UI.pauseScreen.classList.add('hidden');
     UI.gameOverScreen.classList.remove('hidden');
+    updatePauseButtonState();
   }
 
   function closeGameModal() {
+    stopActiveLoop();
     if (currentGameInstance) {
       currentGameInstance.destroy();
       currentGameInstance = null;
     }
-    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    UI.pauseScreen.classList.add('hidden');
+    UI.gameOverScreen.classList.add('hidden');
     UI.gameModal.classList.add('hidden');
+    updatePauseButtonState();
+  }
+
+  function closeAuthModal() {
+    UI.authModal.classList.add('hidden');
   }
 
   // --- Leaderboards Rendering ---
@@ -1194,8 +1341,41 @@
     });
 
     UI.btnStartGame.addEventListener('click', startActiveGame);
+    UI.btnPauseGame.addEventListener('click', togglePause);
+    UI.btnResumeGame.addEventListener('click', resumeActiveGame);
+    UI.btnHeaderRestart.addEventListener('click', startActiveGame);
     UI.btnRestartGame.addEventListener('click', startActiveGame);
     UI.btnCloseGame.addEventListener('click', closeGameModal);
+
+    UI.gameModal.addEventListener('click', (e) => {
+      if (e.target === UI.gameModal) closeGameModal();
+    });
+
+    UI.authModal.addEventListener('click', (e) => {
+      if (e.target === UI.authModal) closeAuthModal();
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenButtonState);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!UI.authModal.classList.contains('hidden')) {
+          closeAuthModal();
+        } else if (!UI.gameModal.classList.contains('hidden')) {
+          closeGameModal();
+        }
+        return;
+      }
+
+      if (e.code === 'KeyP' && !e.repeat && !UI.gameModal.classList.contains('hidden')) {
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+        if (currentGameInstance && currentGameInstance.isRunning && !currentGameInstance.isGameOver) {
+          e.preventDefault();
+          togglePause();
+        }
+      }
+    });
 
     UI.btnRandomGame.addEventListener('click', () => {
       const games = ['pacman', 'space-invaders', 'tetris', '2048', 'asteroids', 'snake'];
@@ -1255,9 +1435,7 @@
       UI.authModal.classList.remove('hidden');
     });
 
-    UI.btnCloseAuth.addEventListener('click', () => {
-      UI.authModal.classList.add('hidden');
-    });
+    UI.btnCloseAuth.addEventListener('click', closeAuthModal);
 
     UI.authForm.addEventListener('submit', (e) => {
       e.preventDefault();

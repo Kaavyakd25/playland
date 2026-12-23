@@ -901,6 +901,22 @@ body {
   background: var(--accent-red);
 }
 
+.btn-icon:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-icon:disabled:hover {
+  background: #1f2536;
+}
+
+#btn-pause-game:not(:disabled):hover,
+#btn-header-restart:not(:disabled):hover,
+#btn-fullscreen:not(:disabled):hover {
+  background: var(--accent-amber);
+  color: #120900;
+}
+
 /* Canvas & Iframe Wrapper */
 .game-canvas-wrapper {
   position: relative;
@@ -947,7 +963,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.game-start-screen, .game-over-screen {
+.game-start-screen, .game-pause-screen, .game-over-screen {
   position: absolute;
   inset: 0;
   background: rgba(10, 12, 18, 0.94);
@@ -961,7 +977,7 @@ body {
   z-index: 20;
 }
 
-.game-start-screen h2, .game-over-screen h2 {
+.game-start-screen h2, .game-pause-screen h2, .game-over-screen h2 {
   font-family: var(--font-pixel);
   color: var(--text-yellow);
   font-size: 1.8rem;
