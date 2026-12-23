@@ -1225,3 +1225,302 @@ body {
 .hidden {
   display: none !important;
 }
+
+/* ==========================================================================
+   Phase 5: Accessibility, Focus Indicators, Touch Controls & Responsive Polish
+   ========================================================================== */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+.game-card:focus-visible,
+.pill:focus-visible,
+.lb-tab:focus-visible,
+.fav-btn:focus-visible {
+  outline: 2px solid var(--text-yellow);
+  outline-offset: 2px;
+}
+
+.game-canvas-wrapper,
+#game-canvas {
+  touch-action: none;
+}
+
+/* Mobile / Touch On-Screen Game Controls */
+.touch-controls {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #202636;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(2, 48px);
+  gap: 6px;
+}
+
+.touch-spacer {
+  display: block;
+}
+
+.touch-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.touch-btn {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 10px;
+  border: 2px solid #3b435e;
+  background: #1a1f2e;
+  color: var(--text-yellow);
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.touch-btn:active,
+.touch-btn.pressed {
+  background: var(--accent-amber);
+  color: #120900;
+  border-color: var(--accent-amber);
+}
+
+.touch-action-btn {
+  min-width: 88px;
+  padding: 0 12px;
+  font-size: 0.65rem;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
+/* Tablet & Mobile Responsive Layouts */
+@media (max-width: 900px) {
+  .navbar {
+    padding: 10px 16px;
+  }
+
+  .nav-container {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid #28100a;
+    padding-top: 8px;
+  }
+
+  .game-modal-container {
+    max-height: 94vh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .logo-text {
+    font-size: 1.1rem;
+  }
+
+  .nav-link {
+    font-size: 0.64rem;
+    padding: 5px 8px;
+  }
+
+  .nav-auth,
+  .nav-user {
+    gap: 8px;
+  }
+
+  .btn-login,
+  .btn-signup,
+  .btn-logout {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+  }
+
+  .hero-section {
+    padding: 40px 16px 52px;
+  }
+
+  .hero-description {
+    font-size: 0.98rem;
+  }
+
+  .btn-hero-play,
+  .btn-hero-random {
+    width: 100%;
+    max-width: 320px;
+    font-size: 1rem;
+    padding: 12px 20px;
+  }
+
+  .main-container {
+    padding: 28px 14px;
+  }
+
+  .controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .search-box {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .category-pills {
+    width: 100%;
+  }
+
+  .section-title {
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .lb-tab {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+  }
+
+  .lb-table th,
+  .lb-table td {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .about-box {
+    padding: 24px 16px;
+  }
+
+  .about-box h2 {
+    font-size: 0.95rem;
+  }
+
+  .footer {
+    padding: 28px 16px;
+  }
+
+  .footer-container {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 12px 18px;
+  }
+
+  .modal-overlay {
+    padding: 10px;
+  }
+
+  .game-modal-header {
+    padding: 10px 12px;
+  }
+
+  .modal-game-title {
+    font-size: 0.82rem;
+  }
+
+  .game-hud {
+    top: 6px;
+    left: 8px;
+    right: 8px;
+    font-size: 0.56rem;
+    gap: 4px;
+  }
+
+  .hud-stat {
+    padding: 4px 6px;
+  }
+
+  .game-start-screen,
+  .game-pause-screen,
+  .game-over-screen {
+    padding: 14px;
+    gap: 8px;
+    justify-content: flex-start;
+  }
+
+  .game-start-screen h2,
+  .game-pause-screen h2,
+  .game-over-screen h2 {
+    font-size: 1.15rem;
+  }
+
+  .start-tutorial {
+    font-size: 0.76rem;
+    padding: 8px 12px;
+  }
+
+  .btn-start-play {
+    font-size: 0.78rem;
+    padding: 10px 20px;
+  }
+
+  .game-modal-footer {
+    padding: 10px 12px;
+    font-size: 0.76rem;
+  }
+
+  .auth-card {
+    padding: 24px 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .touch-dpad {
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(2, 44px);
+  }
+
+  .touch-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .game-title {
+    font-size: 0.72rem;
+  }
+}
+
+/* Reduced Motion Preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -262,6 +262,17 @@
     gamesEmptyText: document.getElementById('games-empty-text'),
     btnRandomGame: document.getElementById('btn-random-game'),
 
+    // Mobile Touch Controls
+    canvasWrapper: document.getElementById('canvas-wrapper'),
+    touchControls: document.getElementById('touch-controls'),
+    touchUpBtn: document.getElementById('touch-up-btn'),
+    touchDownBtn: document.getElementById('touch-down-btn'),
+    touchLeftBtn: document.getElementById('touch-left-btn'),
+    touchRightBtn: document.getElementById('touch-right-btn'),
+    touchActionBtn: document.getElementById('touch-action-btn'),
+    touchDropBtn: document.getElementById('touch-drop-btn'),
+    touchButtons: document.querySelectorAll('.touch-btn'),
+
     // Leaderboards
     lbTabs: document.querySelectorAll('.lb-tab'),
     lbBody: document.getElementById('leaderboard-body')
@@ -272,6 +283,53 @@
   let animationFrameId = null;
   let gameLoopToken = 0;
   let currentGameInstance = null;
+  let lastFocusedElement = null;
+
+  function saveFocusBeforeModal() {
+    lastFocusedElement = document.activeElement && typeof document.activeElement.focus === 'function'
+      ? document.activeElement
+      : null;
+  }
+
+  function restoreFocusAfterModal() {
+    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus();
+    }
+    lastFocusedElement = null;
+  }
+
+  function updateTouchControlsForGame(gameId) {
+    if (!UI.touchControls) return;
+    const showUp = gameId !== 'space-invaders';
+    const showDown = gameId !== 'space-invaders' && gameId !== 'asteroids';
+    const showAction = gameId === 'space-invaders' || gameId === 'asteroids' || gameId === 'tetris';
+    const showDrop = gameId === 'tetris';
+
+    if (UI.touchUpBtn) UI.touchUpBtn.style.visibility = showUp ? 'visible' : 'hidden';
+    if (UI.touchDownBtn) UI.touchDownBtn.style.visibility = showDown ? 'visible' : 'hidden';
+
+    if (UI.touchActionBtn) {
+      UI.touchActionBtn.classList.toggle('hidden', !showAction);
+      UI.touchActionBtn.textContent = gameId === 'tetris' ? 'ROT' : 'FIRE';
+      UI.touchActionBtn.setAttribute('aria-label', gameId === 'tetris' ? 'Rotate Piece' : 'Fire Laser');
+    }
+    if (UI.touchDropBtn) {
+      UI.touchDropBtn.classList.toggle('hidden', !showDrop);
+    }
+  }
+
+  function triggerVirtualKeyDown(code) {
+    if (!currentGameInstance || !currentGameInstance.isRunning || currentGameInstance.isPaused || currentGameInstance.isGameOver) {
+      return;
+    }
+    currentGameInstance.keys[code] = true;
+    currentGameInstance.onKeyDown(code);
+  }
+
+  function triggerVirtualKeyUp(code) {
+    if (!currentGameInstance) return;
+    currentGameInstance.keys[code] = false;
+  }
 
   class ArcadeGame {
     constructor(canvas, ctx) {
@@ -1696,7 +1754,12 @@
     UI.startScreen.classList.remove('hidden');
     UI.pauseScreen.classList.add('hidden');
     UI.gameOverScreen.classList.add('hidden');
+    updateTouchControlsForGame(gameId);
     updatePauseButtonState();
+    saveFocusBeforeModal();
+    if (UI.btnStartGame && typeof UI.btnStartGame.focus === 'function') {
+      UI.btnStartGame.focus();
+    }
   }
 
   function startActiveGame() {
@@ -1811,15 +1874,18 @@
     UI.gameOverScreen.classList.add('hidden');
     UI.gameModal.classList.add('hidden');
     updatePauseButtonState();
+    restoreFocusAfterModal();
   }
 
   function closeAuthModal() {
     UI.authModal.classList.add('hidden');
     clearAuthFeedback();
+    restoreFocusAfterModal();
   }
 
   function closeInfoModal() {
     if (UI.infoModal) UI.infoModal.classList.add('hidden');
+    restoreFocusAfterModal();
   }
 
   function openInfoModal(type) {
@@ -1844,6 +1910,10 @@
     });
 
     UI.infoModal.classList.remove('hidden');
+    saveFocusBeforeModal();
+    if (UI.btnCloseInfo && typeof UI.btnCloseInfo.focus === 'function') {
+      UI.btnCloseInfo.focus();
+    }
   }
 
   // --- Favorites & Filtering ---
@@ -1861,7 +1931,9 @@
       const isFav = PlatformState.favorites.includes(gameId);
       favBtn.classList.toggle('active', isFav);
       favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
-      favBtn.title = isFav ? 'Remove from Favorites' : 'Add to Favorites';
+      const title = isFav ? 'Remove from Favorites' : 'Add to Favorites';
+      favBtn.title = title;
+      favBtn.setAttribute('aria-label', title);
     });
   }
 
@@ -2052,6 +2124,10 @@
       UI.authForm.reset();
     }
     UI.authModal.classList.remove('hidden');
+    saveFocusBeforeModal();
+    if (UI.authEmail && typeof UI.authEmail.focus === 'function') {
+      UI.authEmail.focus();
+    }
   }
 
   function syncUserUI() {
@@ -2105,7 +2181,85 @@
         const gameId = card.getAttribute('data-game-id');
         launchGame(gameId);
       });
+
+      card.addEventListener('keydown', (e) => {
+        if (e.target !== card) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const gameId = card.getAttribute('data-game-id');
+          launchGame(gameId);
+        }
+      });
     });
+
+    // On-screen touch controls (do not interfere with keyboard input)
+    if (UI.touchButtons) {
+      UI.touchButtons.forEach((btn) => {
+        const code = btn.getAttribute('data-key');
+        if (!code) return;
+
+        const press = (e) => {
+          e.preventDefault();
+          btn.classList.add('pressed');
+          triggerVirtualKeyDown(code);
+        };
+        const release = () => {
+          btn.classList.remove('pressed');
+          triggerVirtualKeyUp(code);
+        };
+
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointercancel', release);
+        btn.addEventListener('pointerleave', release);
+      });
+    }
+
+    // Swipe gestures on canvas for Snake, 2048, and Pac-Man
+    if (UI.canvasWrapper) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let trackingSwipe = false;
+
+      UI.canvasWrapper.addEventListener('touchstart', (e) => {
+        if (!currentGameInstance || !currentGameInstance.isRunning || currentGameInstance.isPaused || currentGameInstance.isGameOver) {
+          trackingSwipe = false;
+          return;
+        }
+        if (e.touches && e.touches.length === 1) {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          trackingSwipe = true;
+        }
+      }, { passive: true });
+
+      UI.canvasWrapper.addEventListener('touchmove', (e) => {
+        if (trackingSwipe) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      UI.canvasWrapper.addEventListener('touchend', (e) => {
+        if (!trackingSwipe || !e.changedTouches || e.changedTouches.length === 0) return;
+        trackingSwipe = false;
+        const gameId = PlatformState.activeGameId;
+        if (!['snake', '2048', 'pacman'].includes(gameId)) return;
+
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const minSwipe = 24;
+        if (Math.abs(dx) < minSwipe && Math.abs(dy) < minSwipe) return;
+
+        let dirCode = null;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          dirCode = dx > 0 ? 'ArrowRight' : 'ArrowLeft';
+        } else {
+          dirCode = dy > 0 ? 'ArrowDown' : 'ArrowUp';
+        }
+        triggerVirtualKeyDown(dirCode);
+        triggerVirtualKeyUp(dirCode);
+      }, { passive: true });
+    }
 
     UI.btnStartGame.addEventListener('click', startActiveGame);
     UI.btnPauseGame.addEventListener('click', togglePause);
