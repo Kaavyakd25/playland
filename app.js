@@ -20,9 +20,16 @@
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) this.ctx = new AudioContext();
       }
+      this.resume();
+    },
+    resume() {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
     },
     playMove() {
       if (!this.ctx) return;
+      this.resume();
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.connect(gain);
@@ -37,6 +44,7 @@
     },
     playDot() {
       if (!this.ctx) return;
+      this.resume();
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.connect(gain);
@@ -49,8 +57,24 @@
       osc.start();
       osc.stop(this.ctx.currentTime + 0.08);
     },
+    playCoin() {
+      if (!this.ctx) return;
+      this.resume();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(587.33, this.ctx.currentTime);
+      osc.frequency.setValueAtTime(880, this.ctx.currentTime + 0.07);
+      gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.18);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.18);
+    },
     playLaser() {
       if (!this.ctx) return;
+      this.resume();
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.connect(gain);
@@ -65,6 +89,7 @@
     },
     playExplode() {
       if (!this.ctx) return;
+      this.resume();
       const osc = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
       osc.connect(gain);
@@ -76,41 +101,92 @@
       gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
       osc.start();
       osc.stop(this.ctx.currentTime + 0.3);
+    },
+    playStart() {
+      if (!this.ctx) return;
+      this.resume();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(330, this.ctx.currentTime);
+      osc.frequency.setValueAtTime(440, this.ctx.currentTime + 0.08);
+      osc.frequency.setValueAtTime(554.37, this.ctx.currentTime + 0.16);
+      gain.gain.setValueAtTime(0.09, this.ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.28);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.28);
+    },
+    playGameOver() {
+      if (!this.ctx) return;
+      this.resume();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(293.66, this.ctx.currentTime);
+      osc.frequency.linearRampToValueAtTime(196, this.ctx.currentTime + 0.18);
+      osc.frequency.linearRampToValueAtTime(110, this.ctx.currentTime + 0.42);
+      gain.gain.setValueAtTime(0.1, this.ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.45);
+      osc.start();
+      osc.stop(this.ctx.currentTime + 0.45);
     }
+  };
+
+  // --- Safe localStorage Parsing ---
+  function safeReadStorage(key, fallback, validator) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      const parsed = JSON.parse(raw);
+      if (validator && !validator(parsed)) return fallback;
+      return parsed;
+    } catch {
+      return fallback;
+    }
+  }
+
+  const DEFAULT_SCORES = {
+    'pacman': [
+      { rank: 1, name: 'PacMaster', score: 32400, badge: '👑 Legend', date: '2026-08-08' },
+      { rank: 2, name: 'GhostHunter', score: 24800, badge: '⚡ Pro', date: '2026-08-07' },
+      { rank: 3, name: 'DotChomper', score: 18200, badge: '🔥 Elite', date: '2026-08-06' }
+    ],
+    'space-invaders': [
+      { rank: 1, name: 'AlienSlayer', score: 48900, badge: '👑 Legend', date: '2026-08-08' },
+      { rank: 2, name: 'LaserAce', score: 36200, badge: '⚡ Pro', date: '2026-08-07' }
+    ],
+    'tetris': [
+      { rank: 1, name: 'BlockKing', score: 95400, badge: '👑 Legend', date: '2026-08-08' },
+      { rank: 2, name: 'LineClearer', score: 72100, badge: '⚡ Pro', date: '2026-08-05' }
+    ],
+    '2048': [
+      { rank: 1, name: 'TileMerge', score: 38420, badge: '👑 Legend', date: '2026-08-08' },
+      { rank: 2, name: 'MathGenius', score: 24800, badge: '⚡ Pro', date: '2026-08-06' }
+    ],
+    'asteroids': [
+      { rank: 1, name: 'StarPilot', score: 41200, badge: '👑 Legend', date: '2026-08-08' },
+      { rank: 2, name: 'RockBlaster', score: 29800, badge: '⚡ Pro', date: '2026-08-05' }
+    ],
+    'snake': [
+      { rank: 1, name: 'SnakeCharmer', score: 1450, badge: '👑 Legend', date: '2026-08-08' },
+      { rank: 2, name: 'NokiaPro', score: 980, badge: '⚡ Pro', date: '2026-08-04' }
+    ]
   };
 
   // --- Platform State Management ---
   const PlatformState = {
     user: null,
     activeGameId: null,
-    favorites: JSON.parse(localStorage.getItem('playland_favorites') || '[]'),
-    scores: JSON.parse(localStorage.getItem('playland_scores') || JSON.stringify({
-      'pacman': [
-        { rank: 1, name: 'PacMaster', score: 32400, badge: '👑 Legend', date: '2026-08-08' },
-        { rank: 2, name: 'GhostHunter', score: 24800, badge: '⚡ Pro', date: '2026-08-07' },
-        { rank: 3, name: 'DotChomper', score: 18200, badge: '🔥 Elite', date: '2026-08-06' }
-      ],
-      'space-invaders': [
-        { rank: 1, name: 'AlienSlayer', score: 48900, badge: '👑 Legend', date: '2026-08-08' },
-        { rank: 2, name: 'LaserAce', score: 36200, badge: '⚡ Pro', date: '2026-08-07' }
-      ],
-      'tetris': [
-        { rank: 1, name: 'BlockKing', score: 95400, badge: '👑 Legend', date: '2026-08-08' },
-        { rank: 2, name: 'LineClearer', score: 72100, badge: '⚡ Pro', date: '2026-08-05' }
-      ],
-      '2048': [
-        { rank: 1, name: 'TileMerge', score: 38420, badge: '👑 Legend', date: '2026-08-08' },
-        { rank: 2, name: 'MathGenius', score: 24800, badge: '⚡ Pro', date: '2026-08-06' }
-      ],
-      'asteroids': [
-        { rank: 1, name: 'StarPilot', score: 41200, badge: '👑 Legend', date: '2026-08-08' },
-        { rank: 2, name: 'RockBlaster', score: 29800, badge: '⚡ Pro', date: '2026-08-05' }
-      ],
-      'snake': [
-        { rank: 1, name: 'SnakeCharmer', score: 1450, badge: '👑 Legend', date: '2026-08-08' },
-        { rank: 2, name: 'NokiaPro', score: 980, badge: '⚡ Pro', date: '2026-08-04' }
-      ]
-    }))
+    favorites: safeReadStorage('playland_favorites', [], Array.isArray),
+    scores: safeReadStorage(
+      'playland_scores',
+      DEFAULT_SCORES,
+      (val) => val !== null && typeof val === 'object' && !Array.isArray(val)
+    )
   };
 
   // --- UI Elements Cache ---
@@ -705,7 +781,7 @@
 
           if (val > 0) {
             this.ctx.fillStyle = val <= 4 ? '#776e65' : '#f9f6f2';
-            this.ctx.font = 'bold 24px var(--font-display)';
+            this.ctx.font = 'bold 24px "Outfit", "Fredoka", sans-serif';
             this.ctx.textAlign = 'center';
             this.ctx.textBaseline = 'middle';
             this.ctx.fillText(val, x + size / 2, y + size / 2);
@@ -933,8 +1009,8 @@
     UI.startInstr.textContent = gameControls[gameId];
     UI.gameControlsHint.innerHTML = `<strong>Controls:</strong> ${gameControls[gameId]}`;
 
-    const scores = PlatformState.scores[gameId] || [];
-    const personalHigh = scores.length ? Math.max(...scores.map(s => s.score)) : 0;
+    const scores = Array.isArray(PlatformState.scores[gameId]) ? PlatformState.scores[gameId] : [];
+    const personalHigh = scores.length ? Math.max(...scores.map(s => Number(s.score) || 0)) : 0;
     UI.hudHighscore.textContent = personalHigh;
 
     UI.gameModal.classList.remove('hidden');
@@ -971,6 +1047,8 @@
     }
 
     if (currentGameInstance) {
+      AudioEngine.init();
+      AudioEngine.playStart();
       currentGameInstance.start();
       gameLoop();
     }
@@ -978,6 +1056,7 @@
 
   function endActiveGame() {
     if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    AudioEngine.playGameOver();
     
     const finalScore = currentGameInstance ? currentGameInstance.score : 0;
     UI.finalScore.textContent = finalScore;
@@ -985,8 +1064,8 @@
     const gameId = PlatformState.activeGameId;
     const playerUsername = PlatformState.user ? PlatformState.user.username : 'GuestPlayer';
     
-    let gameScores = PlatformState.scores[gameId] || [];
-    const isNewHigh = gameScores.every(s => finalScore > s.score);
+    let gameScores = Array.isArray(PlatformState.scores[gameId]) ? PlatformState.scores[gameId] : [];
+    const isNewHigh = gameScores.every(s => finalScore > (Number(s.score) || 0));
 
     if (isNewHigh && finalScore > 0) {
       UI.highScoreNotice.classList.remove('hidden');
@@ -1026,24 +1105,58 @@
 
   // --- Leaderboards Rendering ---
   function renderLeaderboard(gameId) {
-    const scores = PlatformState.scores[gameId] || [];
+    UI.lbTabs.forEach((tab) => {
+      tab.classList.toggle('active', tab.getAttribute('data-game') === gameId);
+    });
+
+    const rawScores = PlatformState.scores[gameId];
+    const scores = Array.isArray(rawScores) ? rawScores : [];
     UI.lbBody.innerHTML = '';
 
     if (scores.length === 0) {
-      UI.lbBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No scores recorded yet. Be the first!</td></tr>`;
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      td.style.textAlign = 'center';
+      td.style.color = 'var(--text-muted)';
+      td.textContent = 'No scores recorded yet. Be the first!';
+      tr.appendChild(td);
+      UI.lbBody.appendChild(tr);
       return;
     }
 
-    scores.forEach((s) => {
-      let rankClass = s.rank === 1 ? 'rank-1' : s.rank === 2 ? 'rank-2' : s.rank === 3 ? 'rank-3' : '';
+    scores.forEach((s, idx) => {
+      const rankNum = Number.isFinite(Number(s.rank)) ? Number(s.rank) : idx + 1;
+      const scoreNum = Number.isFinite(Number(s.score)) ? Number(s.score) : 0;
+      const rankClass = rankNum === 1 ? 'rank-1' : rankNum === 2 ? 'rank-2' : rankNum === 3 ? 'rank-3' : '';
+
       const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><span class="rank-pill ${rankClass}">${s.rank}</span></td>
-        <td><strong>${s.name}</strong></td>
-        <td style="color: var(--text-yellow); font-family: var(--font-pixel);">${s.score.toLocaleString()}</td>
-        <td>${s.badge}</td>
-        <td style="color: var(--text-muted); font-size: 0.85rem;">${s.date}</td>
-      `;
+
+      const tdRank = document.createElement('td');
+      const rankSpan = document.createElement('span');
+      rankSpan.className = rankClass ? `rank-pill ${rankClass}` : 'rank-pill';
+      rankSpan.textContent = String(rankNum);
+      tdRank.appendChild(rankSpan);
+
+      const tdName = document.createElement('td');
+      const nameStrong = document.createElement('strong');
+      nameStrong.textContent = String(s.name ?? 'Guest');
+      tdName.appendChild(nameStrong);
+
+      const tdScore = document.createElement('td');
+      tdScore.style.color = 'var(--text-yellow)';
+      tdScore.style.fontFamily = 'var(--font-pixel)';
+      tdScore.textContent = scoreNum.toLocaleString();
+
+      const tdBadge = document.createElement('td');
+      tdBadge.textContent = String(s.badge ?? '');
+
+      const tdDate = document.createElement('td');
+      tdDate.style.color = 'var(--text-muted)';
+      tdDate.style.fontSize = '0.85rem';
+      tdDate.textContent = String(s.date ?? '');
+
+      tr.append(tdRank, tdName, tdScore, tdBadge, tdDate);
       UI.lbBody.appendChild(tr);
     });
   }
@@ -1129,8 +1242,6 @@
 
     UI.lbTabs.forEach(tab => {
       tab.addEventListener('click', () => {
-        UI.lbTabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
         const gameId = tab.getAttribute('data-game');
         renderLeaderboard(gameId);
       });
