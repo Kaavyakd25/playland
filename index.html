@@ -70,6 +70,7 @@
         <button class="pill" data-category="retro">🕹️ Retro Classics</button>
         <button class="pill" data-category="action">🚀 Action / Space</button>
         <button class="pill" data-category="puzzle">🧩 Puzzle</button>
+        <button class="pill" data-category="favorites">❤️ Favorites</button>
       </div>
     </div>
 
@@ -271,6 +272,11 @@
       </div>
     </section>
 
+    <div class="games-empty-state hidden" id="games-empty-state">
+      <h3>No matching games found</h3>
+      <p id="games-empty-text">Try clearing your search or switching to another category.</p>
+    </div>
+
     <!-- Global Leaderboard Section -->
     <section class="section-container" id="leaderboard">
       <div class="section-header">
@@ -397,11 +403,13 @@
   <!-- Auth Modal (Login / Sign Up) -->
   <div class="modal-overlay hidden" id="auth-modal">
     <div class="auth-card">
-      <button class="btn-close modal-close-btn" id="btn-close-auth">✕</button>
+      <button class="btn-close modal-close-btn" id="btn-close-auth" aria-label="Close">✕</button>
       <h2 id="auth-modal-title">LOGIN TO PLAYLAND</h2>
-      <p class="auth-subtitle">Save your high scores and rank on global leaderboards!</p>
+      <p class="auth-subtitle" id="auth-modal-subtitle">Save your high scores and rank on local leaderboards!</p>
+      <p class="auth-demo-note">Local demo mode: no passwords are stored or sent to a server.</p>
+      <div class="auth-feedback hidden" id="auth-feedback" role="status" aria-live="polite"></div>
 
-      <form id="auth-form">
+      <form id="auth-form" novalidate>
         <div class="form-group">
           <label for="auth-email">Email or Username</label>
           <input type="text" id="auth-email" placeholder="arcade_master@playland.com" required>
@@ -410,12 +418,25 @@
           <label for="auth-password">Password</label>
           <input type="password" id="auth-password" placeholder="••••••••" required>
         </div>
+        <div class="form-group hidden" id="auth-confirm-group">
+          <label for="auth-confirm-password">Confirm Password</label>
+          <input type="password" id="auth-confirm-password" placeholder="••••••••">
+        </div>
         <button type="submit" class="btn btn-auth-submit" id="auth-submit-btn">Login Now</button>
       </form>
       <div class="auth-switch">
         <span id="auth-switch-text">Don't have an account?</span>
         <a href="#" id="auth-switch-link">Sign Up</a>
       </div>
+    </div>
+  </div>
+
+  <!-- Info Modal (Contact Us / Terms & Privacy) -->
+  <div class="modal-overlay hidden" id="info-modal">
+    <div class="auth-card info-card">
+      <button class="btn-close modal-close-btn" id="btn-close-info" aria-label="Close">✕</button>
+      <h2 id="info-modal-title">CONTACT US</h2>
+      <div class="info-modal-body" id="info-modal-body"></div>
     </div>
   </div>
 

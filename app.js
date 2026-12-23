@@ -179,8 +179,15 @@
 
   // --- Platform State Management ---
   const PlatformState = {
-    user: null,
+    user: safeReadStorage(
+      'playland_demo_user',
+      null,
+      (val) => val !== null && typeof val === 'object' && typeof val.username === 'string' && val.username.trim().length > 0
+    ),
     activeGameId: null,
+    activeCategory: 'all',
+    searchTerm: '',
+    authMode: 'login',
     favorites: safeReadStorage('playland_favorites', [], Array.isArray),
     scores: safeReadStorage(
       'playland_scores',
@@ -218,6 +225,16 @@
     
     // Auth
     authModal: document.getElementById('auth-modal'),
+    authModalTitle: document.getElementById('auth-modal-title'),
+    authModalSubtitle: document.getElementById('auth-modal-subtitle'),
+    authFeedback: document.getElementById('auth-feedback'),
+    authEmail: document.getElementById('auth-email'),
+    authPassword: document.getElementById('auth-password'),
+    authConfirmGroup: document.getElementById('auth-confirm-group'),
+    authConfirmPassword: document.getElementById('auth-confirm-password'),
+    authSubmitBtn: document.getElementById('auth-submit-btn'),
+    authSwitchText: document.getElementById('auth-switch-text'),
+    authSwitchLink: document.getElementById('auth-switch-link'),
     btnLogin: document.getElementById('btn-login'),
     btnSignup: document.getElementById('btn-signup'),
     btnCloseAuth: document.getElementById('btn-close-auth'),
@@ -225,12 +242,24 @@
     authButtonsBar: document.getElementById('auth-buttons'),
     userProfileBar: document.getElementById('user-profile-bar'),
     navUsername: document.getElementById('nav-username'),
+    navZaps: document.getElementById('nav-zaps'),
     btnLogout: document.getElementById('btn-logout'),
-    
+
+    // Navigation & Footer Info Modal
+    navLinks: document.querySelectorAll('.nav-link'),
+    linkContactModal: document.getElementById('link-contact-modal'),
+    linkTerms: document.getElementById('link-terms'),
+    infoModal: document.getElementById('info-modal'),
+    infoModalTitle: document.getElementById('info-modal-title'),
+    infoModalBody: document.getElementById('info-modal-body'),
+    btnCloseInfo: document.getElementById('btn-close-info'),
+
     // Search & Filter
     gameSearch: document.getElementById('game-search'),
     categoryPills: document.querySelectorAll('.pill'),
     gameCards: document.querySelectorAll('.game-card'),
+    gamesEmptyState: document.getElementById('games-empty-state'),
+    gamesEmptyText: document.getElementById('games-empty-text'),
     btnRandomGame: document.getElementById('btn-random-game'),
 
     // Leaderboards
@@ -1786,6 +1815,131 @@
 
   function closeAuthModal() {
     UI.authModal.classList.add('hidden');
+    clearAuthFeedback();
+  }
+
+  function closeInfoModal() {
+    if (UI.infoModal) UI.infoModal.classList.add('hidden');
+  }
+
+  function openInfoModal(type) {
+    if (!UI.infoModal || !UI.infoModalTitle || !UI.infoModalBody) return;
+    UI.infoModalBody.innerHTML = '';
+
+    const paragraphs = type === 'contact'
+      ? [
+          'Questions, feedback, or game suggestions? Reach out to the Playland team at hello@playland.local.',
+          'Playland runs directly in your browser with local score storage and no external backend.'
+        ]
+      : [
+          'Playland is a local browser-based arcade demo. High scores, favorite games, and demo profiles are stored strictly in your browser using localStorage.',
+          'Demo Login/Sign Up does not store or transmit passwords. You can clear saved data anytime through your browser storage settings.'
+        ];
+
+    UI.infoModalTitle.textContent = type === 'contact' ? 'CONTACT US' : 'TERMS & PRIVACY';
+    paragraphs.forEach((text) => {
+      const p = document.createElement('p');
+      p.textContent = text;
+      UI.infoModalBody.appendChild(p);
+    });
+
+    UI.infoModal.classList.remove('hidden');
+  }
+
+  // --- Favorites & Filtering ---
+  function saveFavorites() {
+    try {
+      localStorage.setItem('playland_favorites', JSON.stringify(PlatformState.favorites));
+    } catch {}
+  }
+
+  function syncFavoriteButtons() {
+    UI.gameCards.forEach((card) => {
+      const gameId = card.getAttribute('data-game-id');
+      const favBtn = card.querySelector('.fav-btn');
+      if (!favBtn || !gameId) return;
+      const isFav = PlatformState.favorites.includes(gameId);
+      favBtn.classList.toggle('active', isFav);
+      favBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+      favBtn.title = isFav ? 'Remove from Favorites' : 'Add to Favorites';
+    });
+  }
+
+  function toggleFavorite(gameId) {
+    if (!gameId) return;
+    const idx = PlatformState.favorites.indexOf(gameId);
+    if (idx === -1) {
+      PlatformState.favorites.push(gameId);
+    } else {
+      PlatformState.favorites.splice(idx, 1);
+    }
+    saveFavorites();
+    syncFavoriteButtons();
+    applyGameFilters();
+  }
+
+  function applyGameFilters() {
+    const term = PlatformState.searchTerm.trim().toLowerCase();
+    const category = PlatformState.activeCategory || 'all';
+    let visibleCount = 0;
+
+    UI.gameCards.forEach((card) => {
+      const titleEl = card.querySelector('.game-title');
+      const title = titleEl ? titleEl.textContent.toLowerCase() : '';
+      const cardCategory = card.getAttribute('data-category');
+      const gameId = card.getAttribute('data-game-id');
+
+      const matchesSearch = !term || title.includes(term);
+      const matchesCategory =
+        category === 'all' ||
+        (category === 'favorites'
+          ? PlatformState.favorites.includes(gameId)
+          : cardCategory === category);
+
+      const show = matchesSearch && matchesCategory;
+      card.style.display = show ? 'flex' : 'none';
+      if (show) visibleCount++;
+    });
+
+    if (UI.gamesEmptyState) {
+      if (visibleCount === 0) {
+        UI.gamesEmptyState.classList.remove('hidden');
+        if (UI.gamesEmptyText) {
+          if (category === 'favorites' && PlatformState.favorites.length === 0) {
+            UI.gamesEmptyText.textContent = 'You have no favorite games yet. Click the heart icon on any game card to save it!';
+          } else if (term) {
+            UI.gamesEmptyText.textContent = `No games matched "${PlatformState.searchTerm.trim()}" in this category.`;
+          } else {
+            UI.gamesEmptyText.textContent = 'No games found in this category.';
+          }
+        }
+      } else {
+        UI.gamesEmptyState.classList.add('hidden');
+      }
+    }
+  }
+
+  // --- Navigation Helpers ---
+  function setActiveNavLink(targetId) {
+    if (!UI.navLinks) return;
+    UI.navLinks.forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      link.classList.toggle('active', href === `#${targetId}`);
+    });
+  }
+
+  function updateNavOnScroll() {
+    const sectionIds = ['about', 'games', 'leaderboard', 'contact'];
+    const scrollPos = window.scrollY + 160;
+    let activeId = 'games';
+
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el && el.offsetTop <= scrollPos) {
+        activeId = id;
+      }
+    }
+    setActiveNavLink(activeId);
   }
 
   // --- Leaderboards Rendering ---
@@ -1846,31 +2000,106 @@
     });
   }
 
-  // --- Authentication System ---
+  // --- Authentication System (Local Demo Session — No Passwords Stored) ---
+  function clearAuthFeedback() {
+    if (!UI.authFeedback) return;
+    UI.authFeedback.textContent = '';
+    UI.authFeedback.classList.add('hidden');
+    UI.authFeedback.classList.remove('error', 'success');
+  }
+
+  function showAuthFeedback(message, type) {
+    if (!UI.authFeedback) return;
+    UI.authFeedback.textContent = message;
+    UI.authFeedback.classList.remove('hidden', 'error', 'success');
+    UI.authFeedback.classList.add(type);
+  }
+
+  function setAuthMode(mode) {
+    PlatformState.authMode = mode === 'signup' ? 'signup' : 'login';
+    const isSignup = PlatformState.authMode === 'signup';
+
+    if (UI.authModalTitle) {
+      UI.authModalTitle.textContent = isSignup ? 'CREATE PLAYLAND ACCOUNT' : 'LOGIN TO PLAYLAND';
+    }
+    if (UI.authModalSubtitle) {
+      UI.authModalSubtitle.textContent = isSignup
+        ? 'Create a local demo profile to save your name on leaderboards!'
+        : 'Save your high scores and rank on local leaderboards!';
+    }
+    if (UI.authSubmitBtn) {
+      UI.authSubmitBtn.textContent = isSignup ? 'Create Demo Account' : 'Login Now';
+    }
+    if (UI.authConfirmGroup) {
+      UI.authConfirmGroup.classList.toggle('hidden', !isSignup);
+    }
+    if (UI.authConfirmPassword) {
+      UI.authConfirmPassword.required = isSignup;
+      if (!isSignup) UI.authConfirmPassword.value = '';
+    }
+    if (UI.authSwitchText) {
+      UI.authSwitchText.textContent = isSignup ? 'Already have an account?' : "Don't have an account?";
+    }
+    if (UI.authSwitchLink) {
+      UI.authSwitchLink.textContent = isSignup ? 'Login' : 'Sign Up';
+    }
+    clearAuthFeedback();
+  }
+
+  function openAuthModal(mode) {
+    setAuthMode(mode);
+    if (UI.authForm && typeof UI.authForm.reset === 'function') {
+      UI.authForm.reset();
+    }
+    UI.authModal.classList.remove('hidden');
+  }
+
+  function syncUserUI() {
+    if (PlatformState.user) {
+      UI.navUsername.textContent = PlatformState.user.username;
+      if (UI.navZaps) {
+        const zapsVal = Number.isFinite(Number(PlatformState.user.zaps)) ? Number(PlatformState.user.zaps) : 0;
+        UI.navZaps.textContent = `⚡ ${zapsVal}`;
+        UI.navZaps.title = 'View Leaderboard';
+      }
+      UI.authButtonsBar.classList.add('hidden');
+      UI.userProfileBar.classList.remove('hidden');
+    } else {
+      UI.authButtonsBar.classList.remove('hidden');
+      UI.userProfileBar.classList.add('hidden');
+    }
+  }
+
   function handleLogin(username) {
+    const cleanName = String(username || '').trim() || 'ArcadeHero';
     PlatformState.user = {
-      username: username || 'ArcadeHero',
-      zaps: 250
+      username: cleanName,
+      zaps: 250,
+      isDemo: true
     };
-    UI.navUsername.textContent = PlatformState.user.username;
-    UI.authButtonsBar.classList.add('hidden');
-    UI.userProfileBar.classList.remove('hidden');
-    UI.authModal.classList.add('hidden');
+    try {
+      localStorage.setItem('playland_demo_user', JSON.stringify(PlatformState.user));
+    } catch {}
+    syncUserUI();
   }
 
   function handleLogout() {
     PlatformState.user = null;
-    UI.authButtonsBar.classList.remove('hidden');
-    UI.userProfileBar.classList.add('hidden');
+    try {
+      localStorage.removeItem('playland_demo_user');
+    } catch {}
+    syncUserUI();
   }
 
   // --- Event Listeners Setup ---
   function initEventListeners() {
     UI.gameCards.forEach(card => {
       card.addEventListener('click', (e) => {
-        if (e.target.classList.contains('fav-btn')) {
+        const favBtn = e.target && typeof e.target.closest === 'function' ? e.target.closest('.fav-btn') : null;
+        if (favBtn) {
           e.stopPropagation();
-          e.target.classList.toggle('active');
+          const gameId = card.getAttribute('data-game-id');
+          toggleFavorite(gameId);
           return;
         }
         const gameId = card.getAttribute('data-game-id');
@@ -1893,11 +2122,60 @@
       if (e.target === UI.authModal) closeAuthModal();
     });
 
+    if (UI.infoModal) {
+      UI.infoModal.addEventListener('click', (e) => {
+        if (e.target === UI.infoModal) closeInfoModal();
+      });
+    }
+
+    if (UI.btnCloseInfo) {
+      UI.btnCloseInfo.addEventListener('click', closeInfoModal);
+    }
+
+    if (UI.linkContactModal) {
+      UI.linkContactModal.addEventListener('click', (e) => {
+        e.preventDefault();
+        openInfoModal('contact');
+      });
+    }
+
+    if (UI.linkTerms) {
+      UI.linkTerms.addEventListener('click', (e) => {
+        e.preventDefault();
+        openInfoModal('terms');
+      });
+    }
+
+    if (UI.navLinks) {
+      UI.navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const href = link.getAttribute('href') || '';
+          if (href.startsWith('#')) {
+            setActiveNavLink(href.slice(1));
+          }
+        });
+      });
+    }
+
+    if (UI.navZaps) {
+      UI.navZaps.addEventListener('click', () => {
+        const lbSection = document.getElementById('leaderboard');
+        if (lbSection && typeof lbSection.scrollIntoView === 'function') {
+          lbSection.scrollIntoView({ behavior: 'smooth' });
+        }
+        setActiveNavLink('leaderboard');
+      });
+    }
+
+    window.addEventListener('scroll', updateNavOnScroll, { passive: true });
+
     document.addEventListener('fullscreenchange', updateFullscreenButtonState);
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (!UI.authModal.classList.contains('hidden')) {
+        if (UI.infoModal && !UI.infoModal.classList.contains('hidden')) {
+          closeInfoModal();
+        } else if (!UI.authModal.classList.contains('hidden')) {
           closeAuthModal();
         } else if (!UI.gameModal.classList.contains('hidden')) {
           closeGameModal();
@@ -1931,30 +2209,16 @@
     });
 
     UI.gameSearch.addEventListener('input', (e) => {
-      const term = e.target.value.toLowerCase();
-      UI.gameCards.forEach(card => {
-        const title = card.querySelector('.game-title').textContent.toLowerCase();
-        if (title.includes(term)) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
-      });
+      PlatformState.searchTerm = e.target.value || '';
+      applyGameFilters();
     });
 
     UI.categoryPills.forEach(pill => {
       pill.addEventListener('click', () => {
         UI.categoryPills.forEach(p => p.classList.remove('active'));
         pill.classList.add('active');
-        const cat = pill.getAttribute('data-category');
-
-        UI.gameCards.forEach(card => {
-          if (cat === 'all' || card.getAttribute('data-category') === cat) {
-            card.style.display = 'flex';
-          } else {
-            card.style.display = 'none';
-          }
-        });
+        PlatformState.activeCategory = pill.getAttribute('data-category') || 'all';
+        applyGameFilters();
       });
     });
 
@@ -1966,19 +2230,58 @@
     });
 
     UI.btnLogin.addEventListener('click', () => {
-      UI.authModal.classList.remove('hidden');
+      openAuthModal('login');
     });
 
     UI.btnSignup.addEventListener('click', () => {
-      UI.authModal.classList.remove('hidden');
+      openAuthModal('signup');
     });
+
+    if (UI.authSwitchLink) {
+      UI.authSwitchLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        setAuthMode(PlatformState.authMode === 'login' ? 'signup' : 'login');
+      });
+    }
 
     UI.btnCloseAuth.addEventListener('click', closeAuthModal);
 
     UI.authForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const val = document.getElementById('auth-email').value || 'ArcadeGamer';
-      handleLogin(val.split('@')[0]);
+      clearAuthFeedback();
+
+      const rawIdentifier = UI.authEmail ? UI.authEmail.value.trim() : '';
+      const password = UI.authPassword ? UI.authPassword.value : '';
+      const confirmPassword = UI.authConfirmPassword ? UI.authConfirmPassword.value : '';
+
+      if (!rawIdentifier || rawIdentifier.length < 2) {
+        showAuthFeedback('Please enter a valid username or email (at least 2 characters).', 'error');
+        return;
+      }
+
+      if (!password || password.length < 4) {
+        showAuthFeedback('Please enter a password (at least 4 characters).', 'error');
+        return;
+      }
+
+      if (PlatformState.authMode === 'signup' && password !== confirmPassword) {
+        showAuthFeedback('Passwords do not match. Please re-enter them.', 'error');
+        return;
+      }
+
+      const displayName = rawIdentifier.split('@')[0].trim() || 'ArcadeGamer';
+      handleLogin(displayName);
+      showAuthFeedback(
+        PlatformState.authMode === 'signup'
+          ? `Demo account created for ${displayName}!`
+          : `Welcome back, ${displayName}! (Local demo session)`,
+        'success'
+      );
+      setTimeout(() => {
+        if (!UI.authModal.classList.contains('hidden')) {
+          closeAuthModal();
+        }
+      }, 600);
     });
 
     UI.btnLogout.addEventListener('click', handleLogout);
@@ -1987,6 +2290,9 @@
   // --- App Initialization ---
   function init() {
     initEventListeners();
+    syncFavoriteButtons();
+    syncUserUI();
+    applyGameFilters();
     renderLeaderboard('pacman');
   }
 

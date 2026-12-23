@@ -1148,6 +1148,80 @@ body {
   margin-left: 6px;
 }
 
+.user-zaps {
+  cursor: pointer;
+}
+
+.games-empty-state {
+  background: var(--bg-card);
+  border: 2px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 36px 20px;
+  text-align: center;
+  margin: -24px 0 50px;
+}
+
+.games-empty-state h3 {
+  font-family: var(--font-pixel);
+  font-size: 0.9rem;
+  color: var(--text-yellow);
+  margin-bottom: 10px;
+}
+
+.games-empty-state p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.auth-demo-note {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-bottom: 16px;
+}
+
+.auth-feedback {
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border: 1px solid transparent;
+}
+
+.auth-feedback.error {
+  background: rgba(214, 36, 36, 0.16);
+  border-color: rgba(214, 36, 36, 0.5);
+  color: #fecaca;
+}
+
+.auth-feedback.success {
+  background: rgba(60, 235, 108, 0.14);
+  border-color: rgba(60, 235, 108, 0.45);
+  color: #bbf7d0;
+}
+
+.info-card {
+  max-width: 520px;
+}
+
+.info-modal-body {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.info-modal-body p {
+  margin-bottom: 12px;
+}
+
+.info-modal-body p:last-child {
+  margin-bottom: 0;
+}
+
 .hidden {
   display: none !important;
 }
